@@ -1,11 +1,22 @@
 # AI component editor — chantier 4 (J17)
 
-Spec : `../spec/app-ai-component-editor.md` (rev 6). Vanilla Web Components, English pivot,
-locales in `src/locales/`. **No own persistence** (§4.1) : the draft and its test sample live
-in localStorage only, exportable/importable as JSON (annexe D). Everything else goes through
-existing APIs: `GET /shapes/` (source index), published contracts, `GET /ai/models` and
-`POST /ai/run` (AI stack, routed by caddy on `/ai/*`), publication channel `POST /components/`
-(app store, J12 staging).
+Spec : `../spec/app-ai-component-editor.md` (rev 9). The editor is a **web component
+`<ai-component-editor>` mounted in the host app** (app-supervision / Orbit shell) via
+`app.features` + `orbit.json` — **not a standalone server** (rev 9). All data lives in the
+fap-ldp server: published AI components are LDP resources in `/components/`, the model
+registry is the `ai_models` table, sources/contracts are the published containers. Only the
+draft + test sample stay in localStorage (annexe D), exportable/importable as JSON.
+Vanilla Web Components (no lit), English pivot, locales in `src/locales/`.
+APIs used: `GET /shapes/` (source index), published contracts, `GET /ai/models` and
+`POST /ai/run` (AI stack, caddy route `/ai/*`), publication `POST /components/`.
+
+## Host-app integration (the deployment mode)
+
+See **`docs/integration-app-hote.md`** : `npm run build` → `dist/ai-component-editor.js`
++ `dist/manifest.json` (sri sha384) ; route `ai-editor` `/ai-editor` in
+`app-supervision/orbit.json` ; seed row in `app.features` via
+`sql/140_seed_ai_component_editor.sql`. The app opens it from its menu at
+`https://<pod>/ai-editor` — no extra server, data served by the pod's fap-ldp.
 
 ## Écran principal — assistant cinq étapes (§4.2)
 
@@ -31,9 +42,11 @@ MAJEUR/MINEUR (changement de prompt/modèle/source = MAJEUR), `POST /components/
 ## Tests
 
 ```bash
-npm test          # node --test tck/  (15 tests : validateur annexe A, prompt R1.1,
-                  # brouillon/lot annexe D, canPublish, api avec fetch injecté)
-npm run serve     # dev server → http://localhost:8080/?base=https://<pod>/
+npm test          # node --test tck/  (16 tests : validateur annexe A, prompt R1.1,
+                  # brouillon/lot annexe D, canPublish, api fetch injecté, montage composant hôte)
+npm run build     # bundle dist/ai-component-editor.js + manifest.json (sri) pour l'app hôte
+npm run serve     # dev standalone → http://localhost:8080/?base=https://<pod>/&lang=fr
+                  # (en prod, le composant est monté par le shell de l'app hôte, pas servi à part)
 ```
 
 J18 (clôture du J7 du chantier 2) : voir `app-model-editor/src/lib/ai.js`

@@ -7,8 +7,10 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- ?base=https://<pod>/ points at the FAP-LDP pod; /ai/* is routed to the AI stack by caddy -->
-  <app-shell></app-shell>
-  <script type="module" src="src/components/app-shell.js"></script>
+  <!-- Dev standalone. In the host app (app-supervision), the same tag is mounted by the
+       Orbit shell: <ai-component-editor base="https://<pod>/"></ai-component-editor>
+       with the route declared in orbit.json and the feature seeded in app.features. -->
+  <ai-component-editor></ai-component-editor>
+  <script type="module" src="src/ai-component-editor.js"></script>
 </body>
 </html>

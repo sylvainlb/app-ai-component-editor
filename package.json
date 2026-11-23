@@ -3,9 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "AI component editor (chantier 4, spec app-ai-component-editor.md rev 5): five-step wizard, test zone on POST /ai/run, publish to the app store channel. Vanilla Web Components, English pivot, locales in src/locales/. No own persistence: drafts + test sample in localStorage (annexe D).",
+  "description": "AI component editor (chantier 4, spec app-ai-component-editor.md): <ai-component-editor> web component mounted in the host app (app-supervision) via app.features + orbit.json. No own server, no own persistence \u2014 data in the fap-ldp server (/components/, /ai_models/), drafts in localStorage (annexe D).",
   "scripts": {
     "test": "node --test tck/",
-    "serve": "node tools/serve.js"
+    "serve": "node tools/serve.js",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "happy-dom": "^21.0.4"
   }
 }
