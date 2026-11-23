@@ -1,0 +1,19 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #1a1a1a; }
+header { display: flex; gap: 2rem; align-items: baseline; padding: 0.75rem 1.5rem; border-bottom: 1px solid #ddd; }
+header h1 { font-size: 1.1rem; margin: 0; }
+nav a { margin-right: 1rem; color: #1a4fd6; text-decoration: none; }
+main { padding: 1.5rem; max-width: 60rem; }
+.steps { display: flex; gap: 1rem; list-style: none; padding: 0; }
+.steps li { padding: 0.25rem 0.75rem; border: 1px solid #ccc; border-radius: 1rem; color: #666; }
+.steps li.active { background: #1a4fd6; color: #fff; border-color: #1a4fd6; }
+.step-body { margin: 1.5rem 0; }
+.step-body label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+.step-body input, .step-body select, .test-zone input { padding: 0.4rem; min-width: 24rem; }
+footer button, .test-zone button, .publish button { padding: 0.5rem 1.25rem; margin-right: 0.5rem; cursor: pointer; }
+.props { margin: 0.75rem 0; }
+.prop { margin: 0.15rem; font-family: monospace; }
+.warn { color: #b00020; }
+.ok { color: #0a7d32; }
+.error { color: #b00020; }
+pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+.test-zone, .publish { border-top: 1px solid #ddd; margin-top: 2rem; padding-top: 1rem; }

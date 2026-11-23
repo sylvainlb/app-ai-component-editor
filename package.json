@@ -1,0 +1,11 @@
+{
+  "name": "@facis/app-ai-component-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI component editor (chantier 4, spec app-ai-component-editor.md rev 5): five-step wizard, test zone on POST /ai/run, publish to the app store channel. Vanilla Web Components, English pivot, locales in src/locales/. No own persistence: drafts + test sample in localStorage (annexe D).",
+  "scripts": {
+    "test": "node --test tck/",
+    "serve": "node tools/serve.js"
+  }
+}
