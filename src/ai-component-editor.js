@@ -12,6 +12,8 @@
 // Dev standalone: index.html mounts the same tag with ?base=…&lang=…
 import { createI18n } from './i18n.js';
 import { createApi } from './api.js';
+import { draftFromComponent } from './lib/component.js';
+import { saveDraft } from './lib/draft.js';
 import './components/wizard.js';
 import './components/drafts-view.js';
 import './components/published-view.js';
@@ -31,6 +33,25 @@ export class AiComponentEditor extends HTMLElement {
     this.api = createApi({ base: this.base, token: this.token });
     this.view = 'new'; // internal nav — the host router owns location.hash
     this.render();
+    // F7.3 / C8 — deep link from the "Mes apps" hub: /ai-editor?component=<iri>
+    // reopens a PUBLISHED AI component as a derived draft (new test sample required,
+    // annexe D); the published version is never edited in place.
+    const compIri = params.get('component');
+    if (compIri) this._reopenPublished(compIri);
+  }
+
+  async _reopenPublished(iri) {
+    try {
+      const body = await this.api.getComponent(iri);
+      const doc = body?.document ?? body; // enveloppe /components/<slug> { slug, sri, document }
+      saveDraft('current', draftFromComponent({ ...doc, '@id': body?.['@id'] ?? iri }));
+      this.view = 'new';
+      this.render();
+    } catch (e) {
+      this.render();
+      const main = this.querySelector('main');
+      if (main) main.insertAdjacentHTML('afterbegin', `<pre class="error">Cannot reopen ${iri}: ${e?.message ?? e}</pre>`);
+    }
   }
 
   attributeChangedCallback(name, _old, val) {

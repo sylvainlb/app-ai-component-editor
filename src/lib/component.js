@@ -146,6 +146,36 @@ export function validateComponent(doc) {
   return { ok: errors.length === 0, errors };
 }
 
+// F7.3 / C8 — inverse de buildComponent : dérive un BROUILLON d'un composant IA publié
+// (deep link /ai-editor?component=<iri>, entrée du hub « Mes apps »). Le lot d'essai
+// n'est PAS repris (annexe D) : toute révision exige un nouveau lot exécuté avant
+// publication. `derivedFrom` épingle la version révisée (jamais écrasée en place).
+export function draftFromComponent(doc) {
+  const d = newDraft();
+  d.label = doc['cmp:label']?.en ?? '';
+  const tableNs = doc['@context']?.app ?? '';
+  if (doc['cmp:core']) d.source = { kind: 'core', contract: doc['cmp:contract'] ?? '', tableNs };
+  else if (doc['cmp:package']) {
+    const pkg = doc['cmp:package'];
+    d.source = { kind: 'package', package: pkg, slug: pkg.replace(/\/meta\/?$/, '').split('/').pop(), contract: doc['cmp:contract'] ?? '', tableNs };
+  }
+  d.container = doc['cmp:source'] ?? '';
+  d.model = doc['cmp:model'] ?? '';
+  d.promptTemplate = doc['cmp:promptTemplate'] ?? '';
+  d.cardinality = doc['cmp:cardinality'] ?? 'cmp:perResource';
+  d.outputMode = doc['cmp:outputMode'] ?? 'cmp:text';
+  d.outputField = doc['cmp:outputField'] ?? '';
+  d.outputTarget = doc['cmp:outputTarget'] ?? '';
+  if (doc['cmp:outputCore']) d.outputSource = { core: true, contract: doc['cmp:outputContract'] ?? '' };
+  else if (doc['cmp:outputPackage']) d.outputSource = { package: doc['cmp:outputPackage'], contract: doc['cmp:outputContract'] ?? '' };
+  d.provenanceFields = { ...d.provenanceFields, ...(doc['cmp:provenanceFields'] ?? {}) };
+  d.parameters = { ...d.parameters, ...(doc['cmp:parameters'] ?? {}) };
+  d.promptVersion = doc['cmp:promptVersion'] ?? '1.0';
+  d.testSample = null; // annexe D : nouveau lot d'essai requis avant republication
+  d.derivedFrom = doc['@id'] ?? null;
+  return d;
+}
+
 // F7.3 : changement de prompt, de modèle ou de source de modèle = MAJEUR
 export function revisionKind(oldDoc, newDoc) {
   if (!oldDoc) return 'MAJOR';

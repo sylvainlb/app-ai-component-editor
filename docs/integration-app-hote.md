@@ -59,6 +59,13 @@ Après chaque rebuild, mettre à jour la colonne `sri` avec la valeur `sri` de
 
 ## 5. Accès
 
-Menu de l'app → « AI component editor » (route `/ai-editor`), ou directement
-`https://<pod>/ai-editor`. Le composant s'ouvre dans le shell, avec les données servies
-par le pod fap-ldp — aucun serveur supplémentaire.
+Menu compte de l'app → **« Mes apps »** (route `/my-apps`, hub `<my-apps>` de
+`@facis/app-store`) : liste de vos composants publiés (UI et IA), « Nouveau composant »
+→ choix UI (`/editor`) ou IA, « Modifier » par composant.
+
+L'éditeur IA s'ouvre depuis ce hub, ou directement en lien profond :
+`https://<pod>/ai-editor` (nouveau composant) et
+`https://<pod>/ai-editor?component=<iri>` (révision F7.3 : le composant publié est
+rouvert comme brouillon dérivé, lot d'essai non repris — annexe D).
+Le composant s'ouvre dans le shell, avec les données servies par le pod fap-ldp —
+aucun serveur supplémentaire.

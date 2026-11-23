@@ -16,7 +16,9 @@ See **`docs/integration-app-hote.md`** : `npm run build` → `dist/ai-component-
 + `dist/manifest.json` (sri sha384) ; route `ai-editor` `/ai-editor` in
 `app-supervision/orbit.json` ; seed row in `app.features` via
 `sql/140_seed_ai_component_editor.sql`. The app opens it from its menu at
-`https://<pod>/ai-editor` — no extra server, data served by the pod's fap-ldp.
+`https://<pod>/ai-editor` (new) and `https://<pod>/ai-editor?component=<iri>`
+(F7.3 revision: published component reopened as a derived draft) — normally reached
+from the "Mes apps" hub `/my-apps`. No extra server, data served by the pod's fap-ldp.
 
 ## Écran principal — assistant cinq étapes (§4.2)
 
