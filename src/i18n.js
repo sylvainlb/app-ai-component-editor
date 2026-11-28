@@ -1,4 +1,4 @@
-// i18n.js — English pivot (conventions transverses); other languages via locale files only.
+// i18n.js — English pivot (cross-cutting convention); other languages via locale files only.
 import en from './locales/en.json' with { type: 'json' };
 import fr from './locales/fr.json' with { type: 'json' };
 

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "AI component editor (chantier 4, spec app-ai-component-editor.md): <ai-component-editor> web component mounted in the host app (app-supervision) via app.features + orbit.json. No own server, no own persistence \u2014 data in the fap-ldp server (/components/, /ai_models/), drafts in localStorage (annexe D).",
+  "description": "AI component editor (workstream 4, spec app-ai-component-editor.md): <ai-component-editor> web component mounted in the host app (app-supervision) via app.features + orbit.json. No own server, no own persistence \u2014 data in the fap-ldp server (/components/, /ai_models/), drafts in localStorage (appendix D).",
   "scripts": {
     "test": "node --test tck/",
     "serve": "node tools/serve.js",

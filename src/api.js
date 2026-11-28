@@ -1,9 +1,9 @@
-// api.js — HTTP client, no own persistence (§4.1) : everything through existing APIs.
-//   GET  /shapes/                    source index (chantier 1, J2)
-//   GET  /shapes | /apps/<slug>/shapes   published contracts (chantier 1)
-//   GET  /ai/models                  model registry (pile IA, annexe B)
-//   POST /ai/run                     run component / draft (pile IA, annexe C)
-//   GET|POST /components/            app store publication channel (chantier 3, J12 staging)
+// api.js — HTTP client, no own persistence (§4.1): everything through existing APIs.
+//   GET  /shapes/                    source index (workstream 1, J2)
+//   GET  /shapes | /apps/<slug>/shapes   published contracts (workstream 1)
+//   GET  /ai/models                  model registry (AI stack, appendix B)
+//   POST /ai/run                     run component / draft (AI stack, appendix C)
+//   GET|POST /components/            app store publication channel (workstream 3, J12 staging)
 export class ApiError extends Error {
   constructor(status, code, message) {
     super(message || code || `HTTP ${status}`);
@@ -39,7 +39,7 @@ export function createApi({ base, token, fetchImpl }) {
     coreContract: () => req('/shapes', { accept: 'application/ld+json' }).then(r => r.json()),
     packageContract: (slug) => req(`/apps/${slug}/shapes`, { accept: 'application/ld+json' }).then(r => r.json()),
     models: () => req('/ai/models', { accept: 'application/json' }).then(r => r.json()),
-    // annexe C : componentDraft = chemin éditeur (test), locale défaut en (R1.2)
+    // appendix C: componentDraft = editor path (test), default locale en (R1.2)
     runDraft: (componentDraft, source, locale = 'en') => req('/ai/run', {
       method: 'POST', accept: 'application/json',
       body: { componentDraft, source, locale }

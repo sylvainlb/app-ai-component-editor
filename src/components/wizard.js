@@ -1,6 +1,6 @@
-// wizard.js — assistant de création en cinq étapes (§4.2), un unique brouillon persisté
-// localement à chaque étape (annexe D). La zone de test et la publication sont des étapes
-// transverses rendues par <test-zone> et <publish-dialog>.
+// wizard.js — five-step creation wizard (§4.2), a single draft persisted locally at each
+// step (appendix D). The test zone and publication are cross-cutting steps rendered by
+// <test-zone> and <publish-dialog>.
 import { newDraft, buildComponent, validateComponent, revisionKind } from '../lib/component.js';
 import { extractPlaceholders, validatePlaceholders, contractProperties, insertPlaceholder, renderPreview } from '../lib/prompt.js';
 import { saveDraft, loadDraft, canPublish } from '../lib/draft.js';
@@ -30,7 +30,7 @@ export class AiWizard extends HTMLElement {
       this.models = m.models || [];
     } catch { this.models = []; }
     if (this.draft.source?.slug) {
-      try { this.contractProps = contractProperties(await this.api.packageContract(this.draft.source.slug)); } catch { /* cœur */ }
+      try { this.contractProps = contractProperties(await this.api.packageContract(this.draft.source.slug)); } catch { /* core */ }
     } else if (this.draft.source?.kind === 'core') {
       try { this.contractProps = contractProperties(await this.api.coreContract()); } catch { /* */ }
     }
@@ -62,7 +62,7 @@ export class AiWizard extends HTMLElement {
     this.querySelector('#next').onclick = () => { if (this.step < STEPS.length - 1) { this.step++; this.render(); } };
     const body = this.querySelector('#step-body');
     this['render_' + step](body);
-    // zone de test + publication alimentées par le brouillon courant
+    // test zone + publication fed with the current draft
     const tz = this.querySelector('#test-zone');
     tz.api = this.api; tz.i18n = this.i18n;
     tz.setDraft(this.draft, this.componentDoc());
@@ -120,14 +120,14 @@ export class AiWizard extends HTMLElement {
         return `<button class="prop" data-prop="app:${local}">app:${local}</button>`;
       }).join('')}</div>
       <p class="hint">${t('wizard.prompt.placeholder')}</p>
-      ${bad.length ? `<p class="warn">⚠ hors contrat (R1.1) : ${bad.join(', ')}</p>` : ''}
+      ${bad.length ? `<p class="warn">⚠ outside the contract (R1.1): ${bad.join(', ')}</p>` : ''}
       <pre id="preview"></pre>`;
     const ta = el.querySelector('#prompt');
     ta.oninput = () => {
       this.draft.promptTemplate = ta.value; this.persist();
       el.querySelector('#preview').textContent =
         renderPreview(this.draft.promptTemplate, { app: this.draft.source?.tableNs || '' }, {});
-      this.render(); // met à jour la liste des placeholders hors contrat
+      this.render(); // refreshes the out-of-contract placeholder list
       el.querySelector('#prompt').value = this.draft.promptTemplate;
       el.querySelector('#prompt').focus();
     };

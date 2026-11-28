@@ -1,4 +1,4 @@
-// published-view.js — composants publiés (canal app store, POST /components/).
+// published-view.js — published components (app store channel, POST /components/).
 export class PublishedView extends HTMLElement {
   connectedCallback() { this.load(); }
 

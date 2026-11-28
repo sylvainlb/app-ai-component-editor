@@ -1,5 +1,5 @@
-// prompt.js — template paramétré (R1.1) : placeholders {{prefix:prop}}, insertion par
-// clic des propriétés de la shape source, prévisualisation instanciée.
+// prompt.js — parameterized template (R1.1): {{prefix:prop}} placeholders, click-to-insert
+// of source shape properties, instantiated preview.
 const RE = /\{\{\s*([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+)\s*\}\}/g;
 
 export function extractPlaceholders(template) {
@@ -8,11 +8,11 @@ export function extractPlaceholders(template) {
 
 export function placeholderIri(context, prefixed) {
   const [prefix, local] = prefixed.split(':');
-  if (!context[prefix]) throw new Error(`prefix ${prefix} absent du @context`);
+  if (!context[prefix]) throw new Error(`prefix ${prefix} missing from @context`);
   return context[prefix] + local;
 }
 
-// liste des propriétés d'un contrat JSON-LD (sh:path inline, comme servi par ext/shacl)
+// list of the properties of a JSON-LD contract (inline sh:path, as served by ext/shacl)
 export function contractProperties(contractDoc) {
   const props = [];
   const walk = (node) => {
@@ -30,13 +30,13 @@ export function validatePlaceholders(template, context, contractProps) {
   const bad = [];
   for (const ph of extractPlaceholders(template)) {
     let iri;
-    try { iri = placeholderIri(context, ph); } catch { bad.push(ph + ' (prefix inconnu)'); continue; }
+    try { iri = placeholderIri(context, ph); } catch { bad.push(ph + ' (unknown prefix)'); continue; }
     if (!contractProps.includes(iri)) bad.push(`${ph} (${iri})`);
   }
-  return bad; // R1.1 : vide = OK
+  return bad; // R1.1: empty = OK
 }
 
-// insère un placeholder à la position du curseur (ou à la fin)
+// inserts a placeholder at the caret position (or at the end)
 export function insertPlaceholder(template, propPrefixed, caretPos = null) {
   const ph = `{{${propPrefixed}}}`;
   if (caretPos === null || caretPos === undefined) return template + ph;

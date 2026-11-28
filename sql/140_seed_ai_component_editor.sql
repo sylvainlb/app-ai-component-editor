@@ -1,4 +1,4 @@
--- Seed app.features for the AI component editor (chantier 4) — run once at deployment (role admin,
+-- Seed app.features for the AI component editor (workstream 4) — run once at deployment (role admin,
 -- idempotent), same pattern as app-store/sql/130_features_catalogue_v2.sql.
 -- The editor is a web component of the HOST app (app-supervision), NOT a standalone server:
 -- all its data lives in the fap-ldp server (published AI components in /components/,

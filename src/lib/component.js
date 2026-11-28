@@ -1,9 +1,9 @@
-// component.js — document cmp:AiComponent : build + validation (annexe A de la spec,
-// schéma JSON 2020-12 traduit à la main, sans dépendance). Validation structurelle
-// uniquement ; les contrôles sémantiques (placeholders, contrats, provenance) sont
-// faits à la publication par lecture des contrats (F7.1).
+// component.js — cmp:AiComponent document: build + validation (appendix A of the spec,
+// JSON schema 2020-12 hand-translated, no dependency). Structural validation only;
+// semantic checks (placeholders, contracts, provenance) are done at publication
+// by reading the contracts (F7.1).
 
-export const CMP = 'https://exemple.atelier/ns/component#';
+export const CMP = 'https://example.workshop/ns/component#';
 
 const REQUIRED = ['@type', 'cmp:label', 'cmp:contract', 'cmp:source', 'cmp:model',
   'cmp:promptTemplate', 'cmp:cardinality', 'cmp:outputMode', 'cmp:provenanceFields',
@@ -23,18 +23,18 @@ export function newDraft() {
   return {
     label: '',
     source: null,            // { kind: 'core' } | { kind: 'package', slug, package, contract }
-    container: '',           // conteneur source
-    model: '',               // name du registre
+    container: '',           // source container
+    model: '',               // registry name
     promptTemplate: '',
     cardinality: 'cmp:perResource',
     outputMode: 'cmp:text',
     outputField: '',
-    outputSource: null,      // { core: true } | { package, contract } pour la cible
+    outputSource: null,      // { core: true } | { package, contract } for the target
     outputTarget: '',
     provenanceFields: { ...Object.fromEntries(PROV_FIELDS.map(f => [f, 'app:provenance_' + f.replace('cmp:', '')])) },
     parameters: { temperature: 0.2, maxOutputLength: undefined, maxRetries: 2 },
     promptVersion: '1.0',
-    testSample: null         // annexe D : lot d'essai local { source, ranAt, conform: bool }
+    testSample: null         // appendix D: local test sample { source, ranAt, conform: bool }
   };
 }
 
@@ -48,7 +48,7 @@ export function buildComponent(draft) {
   if (draft.source?.kind === 'core') doc['cmp:core'] = true;
   else if (draft.source?.kind === 'package') {
     doc['cmp:package'] = draft.source.package;
-    ctx.app = draft.source.tableNs; // préfixe de la table source (ns/app/...#)
+    ctx.app = draft.source.tableNs; // source table prefix (ns/app/...#)
   } else if (draft.source?.tableNs) ctx.app = draft.source.tableNs;
   doc['cmp:contract'] = draft.source?.contract || '';
   doc['cmp:source'] = draft.container;
@@ -103,18 +103,18 @@ export function validateComponent(doc) {
   if (doc['cmp:promptVersion'] !== undefined && !VERSION_RE.test(doc['cmp:promptVersion'])) err('cmp:promptVersion', 'pattern x[.y[.z]]');
   if (doc['cmp:core'] !== undefined && typeof doc['cmp:core'] !== 'boolean') err('cmp:core', 'boolean');
   if (doc['cmp:outputCore'] !== undefined && typeof doc['cmp:outputCore'] !== 'boolean') err('cmp:outputCore', 'boolean');
-  // source de modèle : au moins un de core/package, exclusif si core=true (annexe A rev 5)
+  // model source: at least one of core/package, exclusive when core=true (appendix A rev 5)
   if (doc['cmp:core'] === undefined && doc['cmp:package'] === undefined) err('cmp:core|cmp:package', 'one required');
   if (doc['cmp:core'] === true && doc['cmp:package'] !== undefined) err('cmp:package', 'forbidden when cmp:core=true');
   if (doc['cmp:core'] === false && doc['cmp:package'] === undefined) err('cmp:package', 'required when cmp:core=false');
-  // provenanceFields fermé
+  // provenanceFields closed set
   const pf = doc['cmp:provenanceFields'];
   if (typeof pf !== 'object' || pf === null) err('cmp:provenanceFields', 'object required');
   else {
     for (const k of Object.keys(pf)) if (!PROV_FIELDS.includes(k)) err('cmp:provenanceFields.' + k, 'additional property not allowed');
     for (const k of PROV_FIELDS) if (typeof pf[k] !== 'string' || !pf[k]) err('cmp:provenanceFields.' + k, 'required');
   }
-  // paramètres bornés et fermés (R1.6)
+  // bounded and closed parameters (R1.6)
   const p = doc['cmp:parameters'];
   if (p !== undefined) {
     if (typeof p !== 'object' || p === null) err('cmp:parameters', 'object');
@@ -125,7 +125,7 @@ export function validateComponent(doc) {
       if (p.maxRetries !== undefined && (!Number.isInteger(p.maxRetries) || p.maxRetries < 0 || p.maxRetries > 5)) err('cmp:parameters.maxRetries', 'int 0..5');
     }
   }
-  // conditionnels mode × cardinalité (annexe A)
+  // mode × cardinality conditionals (appendix A)
   const mode = doc['cmp:outputMode'], card = doc['cmp:cardinality'];
   if (mode === 'cmp:text') {
     if (doc['cmp:outputField'] === undefined) err('cmp:outputField', 'required when outputMode=text (R1.9)');
@@ -134,22 +134,22 @@ export function validateComponent(doc) {
         if (doc[k] !== undefined) err(k, 'forbidden in text × perResource (R1.9)');
     } else if (card === 'cmp:perContainer') {
       for (const k of ['cmp:outputTarget', 'cmp:outputContract']) if (doc[k] === undefined) err(k, 'required in text × perContainer');
-      if (doc['cmp:outputPackage'] === undefined && doc['cmp:outputCore'] !== true) err('cmp:outputPackage|cmp:outputCore', 'one required (épinglage)');
+      if (doc['cmp:outputPackage'] === undefined && doc['cmp:outputCore'] !== true) err('cmp:outputPackage|cmp:outputCore', 'one required (pinning)');
       if (doc['cmp:outputCore'] === true && doc['cmp:outputPackage'] !== undefined) err('cmp:outputPackage', 'exclusive with cmp:outputCore=true');
     }
   } else if (mode === 'cmp:structured') {
     for (const k of ['cmp:outputTarget', 'cmp:outputContract']) if (doc[k] === undefined) err(k, 'required in structured (R1.3)');
-    if (doc['cmp:outputPackage'] === undefined && doc['cmp:outputCore'] !== true) err('cmp:outputPackage|cmp:outputCore', 'one required (épinglage)');
+    if (doc['cmp:outputPackage'] === undefined && doc['cmp:outputCore'] !== true) err('cmp:outputPackage|cmp:outputCore', 'one required (pinning)');
     if (doc['cmp:outputCore'] === true && doc['cmp:outputPackage'] !== undefined) err('cmp:outputPackage', 'exclusive with cmp:outputCore=true');
     if (doc['cmp:outputField'] !== undefined) err('cmp:outputField', 'forbidden in structured');
   }
   return { ok: errors.length === 0, errors };
 }
 
-// F7.3 / C8 — inverse de buildComponent : dérive un BROUILLON d'un composant IA publié
-// (deep link /ai-editor?component=<iri>, entrée du hub « Mes apps »). Le lot d'essai
-// n'est PAS repris (annexe D) : toute révision exige un nouveau lot exécuté avant
-// publication. `derivedFrom` épingle la version révisée (jamais écrasée en place).
+// F7.3 / C8 — inverse of buildComponent: derives a DRAFT from a PUBLISHED AI component
+// (deep link /ai-editor?component=<iri>, entry from the "My apps" hub). The test sample
+// is NOT carried over (appendix D): every revision requires a new executed sample before
+// publication. `derivedFrom` pins the revised version (never overwritten in place).
 export function draftFromComponent(doc) {
   const d = newDraft();
   d.label = doc['cmp:label']?.en ?? '';
@@ -171,12 +171,12 @@ export function draftFromComponent(doc) {
   d.provenanceFields = { ...d.provenanceFields, ...(doc['cmp:provenanceFields'] ?? {}) };
   d.parameters = { ...d.parameters, ...(doc['cmp:parameters'] ?? {}) };
   d.promptVersion = doc['cmp:promptVersion'] ?? '1.0';
-  d.testSample = null; // annexe D : nouveau lot d'essai requis avant republication
+  d.testSample = null; // appendix D: new test sample required before republication
   d.derivedFrom = doc['@id'] ?? null;
   return d;
 }
 
-// F7.3 : changement de prompt, de modèle ou de source de modèle = MAJEUR
+// F7.3: prompt, model or model-source change = MAJOR
 export function revisionKind(oldDoc, newDoc) {
   if (!oldDoc) return 'MAJOR';
   const major = oldDoc['cmp:promptTemplate'] !== newDoc['cmp:promptTemplate']

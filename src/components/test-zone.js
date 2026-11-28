@@ -1,6 +1,6 @@
-// test-zone.js — §4.3 : exécution réelle sur données réelles via POST /ai/run (componentDraft,
-// chemin éditeur), affichage côte à côte, lot d'essai enregistré avec le brouillon (annexe D)
-// et rejoué à chaque révision (C8). Publication impossible sans lot conforme (canPublish).
+// test-zone.js — §4.3: real execution on real data via POST /ai/run (componentDraft,
+// editor path), side-by-side display, test sample saved with the draft (appendix D)
+// and replayed at each revision (C8). Publication impossible without a conforming sample (canPublish).
 import { saveDraft } from '../lib/draft.js';
 
 export class TestZone extends HTMLElement {
@@ -26,7 +26,7 @@ export class TestZone extends HTMLElement {
       out.textContent = '…';
       try {
         const res = await this.api.runDraft(this.doc, source, this.i18n.locale);
-        // 200/202 = exécuté ; le rapport de validation (422 output_validation_failed) = non conforme
+        // 200/202 = executed; the validation report (422 output_validation_failed) = not conforming
         const conform = this.doc['cmp:outputMode'] === 'cmp:text' ? !!res.patched || !!res.written || !!res.job
                                                                     : !!res.written;
         this.draft.testSample = { source, ranAt: new Date().toISOString(), conform };

@@ -1,6 +1,6 @@
-// publish-dialog.js — §4.4 / F7.1 : vérifications avant catalogue (schéma annexe A,
-// modèle présent au registre, placeholders résolvables, provenance déclarée), bump
-// MAJEUR/MINEUR (F7.3), publication vers le canal app store (POST /components/).
+// publish-dialog.js — §4.4 / F7.1: checks before cataloguing (appendix A schema,
+// model present in the registry, resolvable placeholders, declared provenance), bump
+// MAJOR/MINOR (F7.3), publication to the app store channel (POST /components/).
 import { revisionKind } from '../lib/component.js';
 import { validatePlaceholders, contractProperties } from '../lib/prompt.js';
 import { saveDraft } from '../lib/draft.js';
@@ -33,7 +33,7 @@ export class PublishDialog extends HTMLElement {
         const loc = await this.api.publishComponent({ ...this.doc, 'cmp:revision': version });
         this.draft.publishedDoc = this.doc;
         this.draft.publishedAt = new Date().toISOString();
-        this.draft.testSample = null; // lot consommé, rejoué à la prochaine révision (C8)
+        this.draft.testSample = null; // sample consumed, replayed at the next revision (C8)
         saveDraft('current', this.draft);
         this.querySelector('#pub-out').innerHTML = `<p class="ok">✔ ${t('publish.ok')} (${version}) — ${loc}</p>`;
       } catch (e) {

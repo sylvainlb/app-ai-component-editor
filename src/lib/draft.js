@@ -1,11 +1,11 @@
-// draft.js — brouillon + lot d'essai en localStorage (annexe D, rev 4/5) : aucun artefact
-// serveur, export/import JSON explicite (lot inclus), rejou à chaque révision (C8).
+// draft.js — draft + test sample in localStorage (appendix D, rev 4/5): no server
+// artifact, explicit JSON export/import (sample included), replayed at each revision (C8).
 const PREFIX = 'app-ai-component-editor:draft:';
 
 const _mock = new Map();
 function ls() {
   if (typeof localStorage !== 'undefined') return localStorage;
-  // test/node : mock minimal singleton
+  // test/node: minimal singleton mock
   return {
     getItem: k => _mock.get(k) ?? null,
     setItem: (k, v) => _mock.set(k, String(v)),
@@ -31,7 +31,7 @@ export function listDrafts() {
   for (let i = 0; i < s.length; i++) {
     const k = s.key(i);
     if (k && k.startsWith(PREFIX)) {
-      try { out.push(JSON.parse(s.getItem(k))); } catch { /* brouillon illisible ignoré */ }
+      try { out.push(JSON.parse(s.getItem(k))); } catch { /* unreadable draft ignored */ }
     }
   }
   return out;
@@ -39,7 +39,7 @@ export function listDrafts() {
 
 export function deleteDraft(id) { ls().removeItem(PREFIX + id); }
 
-// annexe D : export/import JSON du brouillon, lot d'essai inclus, geste explicite
+// appendix D: JSON export/import of the draft, test sample included, explicit action
 export function exportDraft(draft) {
   return JSON.stringify({ kind: 'ai-component-draft', version: 1, ...draft }, null, 2);
 }
@@ -52,8 +52,8 @@ export function importDraft(json) {
   return draft;
 }
 
-// le lot d'essai est rejoué à chaque révision (C8) ; publication impossible sans lot
-// exécuté conforme (structurée) ou vérifié manuellement (texte) — §4.3
+// the test sample is replayed at each revision (C8); publication impossible without an
+// executed conforming sample (structured) or manually verified one (text) — §4.3
 export function canPublish(draft, componentDoc, validation) {
   if (!validation?.ok) return { ok: false, reason: 'component_invalid' };
   const sample = draft.testSample;

@@ -1,5 +1,5 @@
-// drafts-view.js — liste des brouillons locaux (localStorage, annexe D), avec
-// export/import JSON (lot d'essai inclus) et reprise.
+// drafts-view.js — list of local drafts (localStorage, appendix D), with
+// JSON export/import (test sample included) and reopening.
 import { listDrafts, deleteDraft, exportDraft, importDraft, saveDraft } from '../lib/draft.js';
 
 export class DraftsView extends HTMLElement {

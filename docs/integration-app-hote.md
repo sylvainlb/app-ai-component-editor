@@ -1,17 +1,17 @@
-# Intégration dans l'app hôte (app-supervision)
+# Integration into the host app (app-supervision)
 
-L'éditeur de composants IA n'est **pas un serveur à part** : c'est un **web component
-`<ai-component-editor>`** monté par le shell Orbit de l'app hôte, exactement comme
-`<app-store>` ou `<cmp-editor>`. Toutes les données vivent dans le serveur **fap-ldp**
-existant :
+The AI component editor is **not a standalone server**: it is a **web component
+`<ai-component-editor>`** mounted by the host app's Orbit shell, exactly like
+`<app-store>` or `<cmp-editor>`. All data lives in the existing **fap-ldp**
+server:
 
-- composants IA publiés → ressources LDP du conteneur `/components/` (publication `POST /components/`) ;
-- registre de modèles → table `ai_models` du déploiement, conteneur `/ai_models/` ;
-- sources/contrats → conteneurs publiés existants (`/shapes/`, `/apps/<slug>/shapes`) ;
-- exécutions → pile IA du déploiement fap-light, route caddy `/ai/*` (`POST /ai/run`) ;
-- brouillon + lot d'essai → localStorage du navigateur uniquement (annexe D de la spec).
+- published AI components → LDP resources of the `/components/` container (publication `POST /components/`);
+- model registry → the deployment's `ai_models` table, container `/ai_models/`;
+- sources/contracts → existing published containers (`/shapes/`, `/apps/<slug>/shapes`);
+- executions → the fap-light deployment's AI stack, caddy route `/ai/*` (`POST /ai/run`);
+- draft + test sample → browser localStorage only (appendix D of the spec).
 
-## 1. Build du bundle
+## 1. Bundle build
 
 ```bash
 cd app-ai-component-editor
@@ -19,7 +19,7 @@ npm install
 npm run build        # → dist/ai-component-editor.js + dist/manifest.json (sri sha384)
 ```
 
-## 2. Route dans `app-supervision/orbit.json`
+## 2. Route in `app-supervision/orbit.json`
 
 ```json
 {
@@ -31,41 +31,41 @@ npm run build        # → dist/ai-component-editor.js + dist/manifest.json (sri
 }
 ```
 
-et dans le bloc `components` :
+and in the `components` block:
 
 ```json
 "ai-component-editor": "@facis/app-ai-component-editor/dist/ai-component-editor.js"
 ```
 
-(En dev same-origin : copier `dist/ai-component-editor.js` dans
-`app-supervision/public/features-dist/ai-component-editor.js` et pointer la route dessus,
-comme les autres features du catalogue.)
+(In same-origin dev: copy `dist/ai-component-editor.js` into
+`app-supervision/public/features-dist/ai-component-editor.js` and point the route at it,
+like the other catalog features.)
 
-## 3. Feature dans le catalogue `app.features`
+## 3. Feature in the `app.features` catalog
 
 ```bash
 psql -f app-ai-component-editor/sql/140_seed_ai_component_editor.sql   # role admin, idempotent
 ```
 
-Après chaque rebuild, mettre à jour la colonne `sri` avec la valeur `sri` de
-`dist/manifest.json` (le check CI seed ↔ manifest est le même que app-store §1.9.8).
+After each rebuild, update the `sri` column with the `sri` value from
+`dist/manifest.json` (the CI seed ↔ manifest check is the same as app-store §1.9.8).
 
-## 4. Pré-requis serveur
+## 4. Server prerequisites
 
-- fap-ldp avec ext/shacl (chantier 1) : `/shapes/`, `/shapes`, `/apps/<slug>/shapes` ;
-- fap-light avec la pile IA active : `COMPOSE_PROFILES=ai` dans `.env`, route caddy `/ai/*` ;
-- token OIDC de l'app hôte (orbit.json `client.oidc`) — le composant reçoit `base`/`token`
-  du shell ; en dev standalone, `localStorage['app-ai-component-editor:token']`.
+- fap-ldp with ext/shacl (workstream 1): `/shapes/`, `/shapes`, `/apps/<slug>/shapes`;
+- fap-light with the AI stack active: `COMPOSE_PROFILES=ai` in `.env`, caddy route `/ai/*`;
+- host app OIDC token (orbit.json `client.oidc`) — the component receives `base`/`token`
+  from the shell; in standalone dev, `localStorage['app-ai-component-editor:token']`.
 
-## 5. Accès
+## 5. Access
 
-Menu compte de l'app → **« Mes apps »** (route `/my-apps`, hub `<my-apps>` de
-`@facis/app-store`) : liste de vos composants publiés (UI et IA), « Nouveau composant »
-→ choix UI (`/editor`) ou IA, « Modifier » par composant.
+App account menu → **"My apps"** (route `/my-apps`, `<my-apps>` hub of
+`@facis/app-store`): list of your published components (UI and AI), "New component"
+→ UI (`/editor`) or AI choice, "Edit" per component.
 
-L'éditeur IA s'ouvre depuis ce hub, ou directement en lien profond :
-`https://<pod>/ai-editor` (nouveau composant) et
-`https://<pod>/ai-editor?component=<iri>` (révision F7.3 : le composant publié est
-rouvert comme brouillon dérivé, lot d'essai non repris — annexe D).
-Le composant s'ouvre dans le shell, avec les données servies par le pod fap-ldp —
-aucun serveur supplémentaire.
+The AI editor opens from this hub, or directly via deep link:
+`https://<pod>/ai-editor` (new component) and
+`https://<pod>/ai-editor?component=<iri>` (F7.3 revision: the published component is
+reopened as a derived draft, test sample not carried over — appendix D).
+The component opens inside the shell, with data served by the fap-ldp pod —
+no additional server.

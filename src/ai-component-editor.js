@@ -2,7 +2,7 @@
 // app (app-supervision / Orbit shell), like <app-store> or <cmp-editor>. No server of its own,
 // no own persistence: all data lives in the fap-ldp server (published components in the
 // /components/ container, model registry in /ai_models/, sources in published containers);
-// only the draft + test sample stay in localStorage (annexe D).
+// only the draft + test sample stay in localStorage (appendix D).
 //
 // Host integration (see docs/integration-app-hote.md):
 //   orbit.json  → route { name: "ai-editor", path: "/ai-editor", roles: ["manager"], components: ["ai-component-editor"] }
@@ -33,9 +33,9 @@ export class AiComponentEditor extends HTMLElement {
     this.api = createApi({ base: this.base, token: this.token });
     this.view = 'new'; // internal nav — the host router owns location.hash
     this.render();
-    // F7.3 / C8 — deep link from the "Mes apps" hub: /ai-editor?component=<iri>
+    // F7.3 / C8 — deep link from the "My apps" hub: /ai-editor?component=<iri>
     // reopens a PUBLISHED AI component as a derived draft (new test sample required,
-    // annexe D); the published version is never edited in place.
+    // appendix D); the published version is never edited in place.
     const compIri = params.get('component');
     if (compIri) this._reopenPublished(compIri);
   }
@@ -43,7 +43,7 @@ export class AiComponentEditor extends HTMLElement {
   async _reopenPublished(iri) {
     try {
       const body = await this.api.getComponent(iri);
-      const doc = body?.document ?? body; // enveloppe /components/<slug> { slug, sri, document }
+      const doc = body?.document ?? body; // envelope /components/<slug> { slug, sri, document }
       saveDraft('current', draftFromComponent({ ...doc, '@id': body?.['@id'] ?? iri }));
       this.view = 'new';
       this.render();
